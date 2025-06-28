@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Registration Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #4CAF50;
+        }
+        form {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="date"], select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0 15px 0;
+            display: inline-block;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        input[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+        <div class="form-container bg-white">
+            <h2 class="form-title" th:text="${students.studentId} ? 'Edit Student' : 'Add New Student'"></h2>
+            
+            <form th:action="@{/saveStudent}" th:object="${students}" method="post" enctype="multipart/form-data">
+                <input type="hidden" th:field="*{studentId}" />
+                <input type="hidden" th:field="*{photoPath}" />
+                
+                <div class="mb-3 text-center">
+                    <img th:src="@{'/uploads/' + ${students.photoPath}}" 
+                         alt="Current Photo" class="img-thumbnail mb-2" 
+                         style="width: 150px; height: 150px; object-fit: cover;"
+                         onerror="this.src='https://via.placeholder.com/150'">
+                    <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                </div>
+
+    <h1 th:text="${students.studentId} ? 'Update Student' : 'Register Student'"></h1>
+    <form action="#" th:action="@{/saveStudent}" th:object="${students}" method="post">
+        <input type="hidden" th:field="*{studentId}" />
+        
+        <label for="studentName">Student Name:</label>
+        <input type="text" id="studentName" th:field="*{studentName}" required>
+        
+        <label for="gender">Gender:</label>
+        <select id="gender" th:field="*{gender}" required>
+            <option value="">Select Gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+        </select>
+        
+        <label for="studentResidence">Residence:</label>
+        <input type="text" id="studentResidence" th:field="*{studentResidence}" required>
+        
+        <label for="dob">Date of Birth:</label>
+        <input type="date" id="dob" th:field="*{dob}" required>
+        
+        <input type="submit" value="Submit">
+    </form>
+    <a th:href="@{/}" class="back-link">Back to Student List</a>
+</body>
+</html>
