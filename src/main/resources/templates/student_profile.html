@@ -2,46 +2,27 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Profile</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .profile-container {
-            max-width: 800px;
-            margin: 30px auto;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
-        }
-        .profile-img {
-            width: 200px;
-            height: 200px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 5px solid #fff;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-        }
-        .profile-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        .profile-details {
-            margin-top: 30px;
-        }
-        .detail-item {
-            margin-bottom: 15px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #eee;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <a th:href="@{/index}">Home</a>
+        <a th:href="@{/showNewStudentForm}">Add Student</a>
+        <a th:href="@{/exportAllToXml}">Export to XML</a>
+        <a th:href="@{/importFromXml}">Import from XML</a>
+    </div>
+
     <div class="container">
-        <div class="profile-container bg-white">
+        <div class="card">
             <div class="profile-header">
                 <img th:src="@{'/uploads/' + ${student.photoPath}}" 
-                     alt="Student Photo" class="profile-img"
-                     onerror="this.src='https://via.placeholder.com/200'">
-                <h2 class="mt-3" th:text="${student.studentName}"></h2>
+                     alt="Student Photo" 
+                     class="profile-img"
+                     onerror="this.src='https://via.placeholder.com/150'">
+                <h1 th:text="${student.studentName}"></h1>
             </div>
             
             <div class="profile-details">
@@ -66,10 +47,10 @@
                 </div>
             </div>
             
-            <div class="text-center mt-4">
+            <div style="margin-top: 30px;">
                 <a th:href="@{/showFormForUpdate/{id}(id=${student.studentId})}" 
-                   class="btn btn-primary me-2">Edit Profile</a>
-                <a th:href="@{/}" class="btn btn-secondary">Back to List</a>
+                   class="btn btn-primary">Edit Profile</a>
+                <a th:href="@{/index}" class="btn btn-secondary">Back to List</a>
             </div>
         </div>
     </div>

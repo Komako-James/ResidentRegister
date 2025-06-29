@@ -33,10 +33,12 @@ public class StudentController {
     private String xmlBackupDirectory;
     
     @GetMapping("/")
-    @ResponseBody
-    public List<StudentModel> getStudent() {
-        return serv.getStudent();
+    public String home(Model model) {
+        List<StudentModel> students = serv.getStudent();
+        model.addAttribute("student", students); // Make sure this matches your Thymeleaf template
+        return "index"; // This should return your Thymeleaf template name
     }
+
     
     @GetMapping("/showNewStudentForm")
     public String students(Model model) {
@@ -46,10 +48,11 @@ public class StudentController {
     
     @GetMapping("/index")
     public String captureStudent(Model model) {
-        List<StudentModel> student = serv.getStudent();
-        model.addAttribute("student", student);
+        List<StudentModel> students = serv.getStudent();
+        model.addAttribute("student", students);
         return "index";
     }
+
     
     @GetMapping("/showFormForUpdate/{id}")
     public String showFormForUpdate(@PathVariable(value = "id") int id, Model model) {
@@ -72,30 +75,30 @@ public class StudentController {
         return "redirect:index";
     }
     
-    @GetMapping("/exportAllToXml")
-    public ResponseEntity<String> exportAllToXml() {
-        List<StudentModel> students = serv.getStudent();
-        students.forEach(student -> xmlService.createStudentXml(student));
-        return ResponseEntity.ok("All student records exported to XML");
-    }
-
-    @GetMapping("/importFromXml")
-    public ResponseEntity<String> importFromXml() {
-        File xmlDir = new File(xmlBackupDirectory);
-        File[] xmlFiles = xmlDir.listFiles((dir, name) -> name.endsWith(".xml"));
-        
-        if (xmlFiles != null) {
-            for (File xmlFile : xmlFiles) {
-                try {
-                    StudentModel student = parseStudentXml(xmlFile);
-                    serv.saveStudent(student, null);
-                } catch (Exception e) {
-                    System.err.println("Error importing from " + xmlFile.getName() + ": " + e.getMessage());
-                }
-            }
-        }
-        return ResponseEntity.ok("Student records imported from XML");
-    }
+//    @GetMapping("/exportAllToXml")
+//    public ResponseEntity<String> exportAllToXml() {
+//        List<StudentModel> students = serv.getStudent();
+//        students.forEach(student -> xmlService.createStudentXml(student));
+//        return ResponseEntity.ok("All student records exported to XML");
+//    }
+//
+//    @GetMapping("/importFromXml")
+//    public ResponseEntity<String> importFromXml() {
+//        File xmlDir = new File(xmlBackupDirectory);
+//        File[] xmlFiles = xmlDir.listFiles((dir, name) -> name.endsWith(".xml"));
+//        
+//        if (xmlFiles != null) {
+//            for (File xmlFile : xmlFiles) {
+//                try {
+//                    StudentModel student = parseStudentXml(xmlFile);
+//                    serv.saveStudent(student, null);
+//                } catch (Exception e) {
+//                    System.err.println("Error importing from " + xmlFile.getName() + ": " + e.getMessage());
+//                }
+//            }
+//        }
+//        return ResponseEntity.ok("Student records imported from XML");
+//    }
 
     private StudentModel parseStudentXml(File xmlFile) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -116,4 +119,32 @@ public class StudentController {
     private String getElementValue(Document doc, String tagName) {
         return doc.getElementsByTagName(tagName).item(0).getTextContent();
     }
-}
+    
+    @GetMapping("/exportAllToXml")
+    public String exportAllToXml(Model model) {
+        List<StudentModel> students = serv.getStudent();
+        students.forEach(student -> xmlService.createStudentXml(student));
+        model.addAttribute("message", "All student records exported to XML successfully!");
+        return "success";
+    }
+
+    @GetMapping("/importFromXml")
+    public String importFromXml(Model model) {
+    	File xmlDir = new File(xmlBackupDirectory);
+      File[] xmlFiles = xmlDir.listFiles((dir, name) -> name.endsWith(".xml"));
+      
+      if (xmlFiles != null) {
+          for (File xmlFile : xmlFiles) {
+              try {
+                  StudentModel student = parseStudentXml(xmlFile);
+                  serv.saveStudent(student, null);
+              } catch (Exception e) {
+                  System.err.println("Error importing from " + xmlFile.getName() + ": " + e.getMessage());
+              }
+          }
+        model.addAttribute("message", "Student records imported from XML successfully!");
+        
+    }
+      return "success";
+
+    }}

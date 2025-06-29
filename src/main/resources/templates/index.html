@@ -1,110 +1,55 @@
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Management System</title>
-    <style>
-        table {
-            border-collapse: collapse;
-            width: 90%;
-            margin: 20px auto;
-            font-family: Arial, sans-serif;
-        }
-        th, td {
-            border: 1px solid #dddddd;
-            text-align: left;
-            padding: 12px;
-        }
-        th {
-            background-color: #4CAF50;
-            color: white;
-            text-align: center;
-        }
-        tr:nth-child(even) {
-            background-color: #f2f2f2;
-        }
-        tr:hover {
-            background-color: #e9e9e9;
-        }
-        .action-buttons {
-            text-align: center;
-        }
-        .button {
-            padding: 6px 12px;
-            margin: 0 3px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        .edit-btn {
-            background-color: #2196F3;
-            color: white;
-        }
-        .delete-btn {
-            background-color: #f44336;
-            color: white;
-        }
-        .add-btn {
-            background-color: #4CAF50;
-            color: white;
-            padding: 10px 15px;
-            margin: 20px;
-            text-decoration: none;
-            display: inline-block;
-        }
-        h1 {
-            text-align: center;
-            margin-top: 20px;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-    <h1>Student Management System</h1>
-    <a th:href="@{/showNewStudentForm}" class="button add-btn">Add New Student</a>
-    
-    <table>
-    
-    
-        <thead>
-            <tr>
-                <th width="20%">Student Name</th>
-                <th width="10%">Gender</th>
-                <th width="25%">Residence</th>
-                <th width="15%">Date of Birth</th>
-                <th width="15%" class="action-buttons">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-		<tr th:each="student : ${student}" style="cursor: pointer;" 
-    	th:onclick="'window.location.href=\'/studentProfile/' + ${student.studentId} + '\''">
-   		 <td>
-        <a th:href="@{/studentProfile/{id}(id=${student.studentId})}" 
-           th:text="${student.studentName}"></a>
-    </td>
-
-                
-                
-                <td th:text="${student.gender}" style="text-align: center;"></td>
-                <td th:text="${student.studentResidence}"></td>
-                <td th:text="${student.dob}"></td>
-                <td class="action-buttons">
-                    <a th:href="@{/showFormForUpdate/{id}(id=${student.studentId})}" 
-                       class="button edit-btn">Edit</a>
-                    <a th:href="@{/deleteStudent/{id}(id=${student.studentId})}" 
-                       class="button delete-btn"
-                       onclick="return confirm('Are you sure you want to delete this student?')">Delete</a>
-                </td>
-            </tr>
-            
-            <div class="d-flex justify-content-between mb-3">
-    <a th:href="@{/showNewStudentForm}" class="btn btn-primary">Add New Student</a>
-    <div>
-        <a th:href="@{/exportAllToXml}" class="btn btn-success me-2">Export All to XML</a>
-        <a th:href="@{/importFromXml}" class="btn btn-info">Import From XML</a>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <a th:href="@{/index}" class="active">Home</a>
+        <a th:href="@{/showNewStudentForm}">Add Student</a>
+        <a th:href="@{/exportAllToXml}" onclick="return confirm('Export all students to XML?')">Export to XML</a>
+        <a th:href="@{/importFromXml}" onclick="return confirm('Import will overwrite existing data. Continue?')">Import from XML</a>
     </div>
-</div>
+
+    <div class="container">
+        <div class="card">
+            <h1>Student Management System</h1>
+            <a th:href="@{/showNewStudentForm}" class="btn btn-success">Add New Student</a>
             
-        </tbody>
-    </table>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Gender</th>
+                        <th>Residence</th>
+                        <th>Date of Birth</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="student : ${student}">
+                        <td>
+                            <a th:href="@{/studentProfile/{id}(id=${student.studentId})}" 
+                               th:text="${student.studentName}"></a>
+                        </td>
+                        <td th:text="${student.gender}"></td>
+                        <td th:text="${student.studentResidence}"></td>
+                        <td th:text="${student.dob}"></td>
+                        <td>
+                            <a th:href="@{/showFormForUpdate/{id}(id=${student.studentId})}" 
+                               class="btn btn-primary">Edit</a>
+                            <a th:href="@{/deleteStudent/{id}(id=${student.studentId})}" 
+                               class="btn btn-danger" 
+                               onclick="return confirm('Are you sure you want to delete this student?')">Delete</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </body>
 </html>
