@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Capture Fingerprint</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <div class="navbar">
+        <a th:href="@{/index}">Home</a>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h1>Fingerprint Capture</h1>
+            
+            <div class="instructions">
+                <p>Place your finger on the scanner when prompted</p>
+            </div>
+            
+            <form th:action="@{/saveFingerprint/{id}(id=${studentId})}" method="post">
+                <div class="form-group">
+                    <button type="submit" name="action" value="capture" class="btn btn-primary">
+                        Capture Fingerprint
+                    </button>
+                    <button type="submit" name="action" value="clear" class="btn btn-danger">
+                        Clear Fingerprint
+                    </button>
+                    <a th:href="@{/studentProfile/{id}(id=${studentId})}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

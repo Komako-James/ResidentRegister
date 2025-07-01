@@ -29,6 +29,9 @@ public class StudentController {
     @Autowired  // Added @Autowired annotation
     private XmlService xmlService;  // Fixed field name to follow conventions
     
+    @Autowired
+    MockFingerprintService FingerprintService;
+    
     @Value("${xml.backup.directory}")
     private String xmlBackupDirectory;
     
@@ -147,4 +150,13 @@ public class StudentController {
     }
       return "success";
 
-    }}
+    }
+    
+    @GetMapping("test-mock")
+    public ResponseEntity<String> testMock()
+    {
+    	byte[] mockImage = FingerprintService.captureFingerprintImage();
+    	
+    	return ResponseEntity.ok("fingerprint image "+ mockImage.length+ " bytes");
+    }
+    }

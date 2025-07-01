@@ -2,10 +2,12 @@ package com.jamkom.RegisterStudents;
 
 import java.sql.Date;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
 
 @Entity
 public class StudentModel {
@@ -14,6 +16,13 @@ public class StudentModel {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int studentId;
 	
+	@Lob
+    @Column(name = "fingerprint_template")
+    private byte[] fingerprintTemplate;
+    
+    @Column(name = "fingerprint_image")
+    private byte[] fingerprintImage;
+
 	private String studentName;
 	private String gender;
 	private String studentResidence;
@@ -21,6 +30,19 @@ public class StudentModel {
 	private String photoPath; 
 	
 	
+	
+	public byte[] getFingerprintTemplate() {
+		return fingerprintTemplate;
+	}
+	public void setFingerprintTemplate(byte[] fingerprintTemplate) {
+		this.fingerprintTemplate = fingerprintTemplate;
+	}
+	public byte[] getFingerprintImage() {
+		return fingerprintImage;
+	}
+	public void setFingerprintImage(byte[] fingerprintImage) {
+		this.fingerprintImage = fingerprintImage;
+	}
 	public int getStudentId() {
 		return studentId;
 	}
