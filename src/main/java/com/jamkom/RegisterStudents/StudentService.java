@@ -81,6 +81,10 @@ public class StudentService {
         // Delete XML backup
         xmlService.deleteStudentXml(id);
     }
+    
+    public long countAllStudents() {
+    	return repo.countAllStudents();
+    }
 }
 
 

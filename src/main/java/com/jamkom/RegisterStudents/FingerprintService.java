@@ -1,5 +1,8 @@
 package com.jamkom.RegisterStudents;
 
+import org.springframework.stereotype.Component;
+
+@Component
 public interface FingerprintService {
 	
     byte[] captureFingerprintTemplate();

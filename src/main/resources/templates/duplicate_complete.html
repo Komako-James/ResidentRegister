@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Duplicate Check Complete</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .completion-icon {
+            font-size: 5rem;
+            color: #28a745;
+        }
+        .stats-card {
+            border-left: 4px solid #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card text-center border-success">
+                    <div class="card-body">
+                        <div class="completion-icon mb-4">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h2 class="card-title">Duplicate Check Complete</h2>
+                        <p class="card-text">All student records have been processed for potential duplicates.</p>
+                        
+                        <div class="card stats-card mt-4 mb-4 text-start">
+                            <div class="card-body">
+                                <h5 class="card-title">Process Summary</h5>
+                                <p class="mb-1"><strong>Students Checked:</strong> [[${checkedCount}]]</p>
+                                <p class="mb-1"><strong>Potential Duplicates Found:</strong> [[${duplicatesFound}]]</p>
+                                <p class="mb-1"><strong>Merges Performed:</strong> [[${mergesPerformed}]]</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                            <a th:href="@{/index}" class="btn btn-primary me-md-2">
+                                <i class="fas fa-list me-2"></i> View Student List
+                            </a>
+                            <a th:href="@{/admin/duplicates}" class="btn btn-outline-secondary">
+                                <i class="fas fa-redo me-2"></i> Start New Check
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

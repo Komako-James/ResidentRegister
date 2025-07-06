@@ -8,6 +8,9 @@ public class RegisterStudentsApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(RegisterStudentsApplication.class, args);
+		SpringApplication application = new SpringApplication(RegisterStudentsApplication.class);
+		application.setAdditionalProfiles("test");
+		application.run(args);
 	}
 
 }

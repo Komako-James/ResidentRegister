@@ -19,6 +19,8 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
+import jakarta.servlet.http.HttpServletResponse;
+
 
 @Controller
 public class StudentController {
@@ -29,19 +31,17 @@ public class StudentController {
     @Autowired  // Added @Autowired annotation
     private XmlService xmlService;  // Fixed field name to follow conventions
     
-    @Autowired
+    
     MockFingerprintService FingerprintService;
     
     @Value("${xml.backup.directory}")
     private String xmlBackupDirectory;
     
     @GetMapping("/")
-    public String home(Model model) {
-        List<StudentModel> students = serv.getStudent();
-        model.addAttribute("student", students); // Make sure this matches your Thymeleaf template
-        return "index"; // This should return your Thymeleaf template name
+    @ResponseBody
+    public List<StudentModel> getStudent() {
+        return serv.getStudent();
     }
-
     
     @GetMapping("/showNewStudentForm")
     public String students(Model model) {
@@ -51,11 +51,10 @@ public class StudentController {
     
     @GetMapping("/index")
     public String captureStudent(Model model) {
-        List<StudentModel> students = serv.getStudent();
-        model.addAttribute("student", students);
+        List<StudentModel> student = serv.getStudent();
+        model.addAttribute("student", student);
         return "index";
     }
-
     
     @GetMapping("/showFormForUpdate/{id}")
     public String showFormForUpdate(@PathVariable(value = "id") int id, Model model) {
@@ -78,30 +77,30 @@ public class StudentController {
         return "redirect:index";
     }
     
-//    @GetMapping("/exportAllToXml")
-//    public ResponseEntity<String> exportAllToXml() {
-//        List<StudentModel> students = serv.getStudent();
-//        students.forEach(student -> xmlService.createStudentXml(student));
-//        return ResponseEntity.ok("All student records exported to XML");
-//    }
-//
-//    @GetMapping("/importFromXml")
-//    public ResponseEntity<String> importFromXml() {
-//        File xmlDir = new File(xmlBackupDirectory);
-//        File[] xmlFiles = xmlDir.listFiles((dir, name) -> name.endsWith(".xml"));
-//        
-//        if (xmlFiles != null) {
-//            for (File xmlFile : xmlFiles) {
-//                try {
-//                    StudentModel student = parseStudentXml(xmlFile);
-//                    serv.saveStudent(student, null);
-//                } catch (Exception e) {
-//                    System.err.println("Error importing from " + xmlFile.getName() + ": " + e.getMessage());
-//                }
-//            }
-//        }
-//        return ResponseEntity.ok("Student records imported from XML");
-//    }
+    @GetMapping("/exportAllToXml")
+    public ResponseEntity<String> exportAllToXml() {
+        List<StudentModel> students = serv.getStudent();
+        students.forEach(student -> xmlService.createStudentXml(student));
+        return ResponseEntity.ok("All student records exported to XML");
+    }
+
+    @GetMapping("/importFromXml")
+    public ResponseEntity<String> importFromXml() {
+        File xmlDir = new File(xmlBackupDirectory);
+        File[] xmlFiles = xmlDir.listFiles((dir, name) -> name.endsWith(".xml"));
+        
+        if (xmlFiles != null) {
+            for (File xmlFile : xmlFiles) {
+                try {
+                    StudentModel student = parseStudentXml(xmlFile);
+                    serv.saveStudent(student, null);
+                } catch (Exception e) {
+                    System.err.println("Error importing from " + xmlFile.getName() + ": " + e.getMessage());
+                }
+            }
+        }
+        return ResponseEntity.ok("Student records imported from XML");
+    }
 
     private StudentModel parseStudentXml(File xmlFile) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -122,41 +121,64 @@ public class StudentController {
     private String getElementValue(Document doc, String tagName) {
         return doc.getElementsByTagName(tagName).item(0).getTextContent();
     }
-    
-    @GetMapping("/exportAllToXml")
-    public String exportAllToXml(Model model) {
-        List<StudentModel> students = serv.getStudent();
-        students.forEach(student -> xmlService.createStudentXml(student));
-        model.addAttribute("message", "All student records exported to XML successfully!");
-        return "success";
-    }
 
-    @GetMapping("/importFromXml")
-    public String importFromXml(Model model) {
-    	File xmlDir = new File(xmlBackupDirectory);
-      File[] xmlFiles = xmlDir.listFiles((dir, name) -> name.endsWith(".xml"));
-      
-      if (xmlFiles != null) {
-          for (File xmlFile : xmlFiles) {
-              try {
-                  StudentModel student = parseStudentXml(xmlFile);
-                  serv.saveStudent(student, null);
-              } catch (Exception e) {
-                  System.err.println("Error importing from " + xmlFile.getName() + ": " + e.getMessage());
-              }
-          }
-        model.addAttribute("message", "Student records imported from XML successfully!");
-        
-    }
-      return "success";
-
-    }
     
-    @GetMapping("test-mock")
-    public ResponseEntity<String> testMock()
-    {
+   
+    @PostMapping("saveFingerprint/{studentId}")
+    public ResponseEntity<String> testMock(@PathVariable int studentId){
+    
     	byte[] mockImage = FingerprintService.captureFingerprintImage();
     	
     	return ResponseEntity.ok("fingerprint image "+ mockImage.length+ " bytes");
+ 
+}
+    @DeleteMapping("/deleteStudent/{id}")
+    public ResponseEntity<String> deleteStudent(@PathVariable int id) {
+    	serv.deleteStudent(id);
+    	return ResponseEntity.ok("Student deleted");
     }
+    
+    @GetMapping("/captureFingerprint/{studentId}")
+    public String showFingerprintCapture(@PathVariable int studentId, Model model) {
+        model.addAttribute("studentId", studentId);
+        return "fingerprint_capture";
     }
+    
+//    @PostMapping("/saveFingerprint/{studentId}")
+//    public String saveFingerprint(@PathVariable int studentId, 
+//                                @RequestParam("action") String action) throws IOException {
+//        StudentModel student = serv.getStudentById(studentId);
+//        
+//        if ("capture".equals(action)) {
+//            byte[] template = FingerprintService.captureFingerprintTemplate();
+//            byte[] image = FingerprintService.captureFingerprintImage();
+//            student.setFingerprintTemplate(template);
+//            student.setFingerprintImage(image);
+//            serv.saveStudent(student, null);
+//        } else if ("clear".equals(action)) {
+//            student.setFingerprintTemplate(null);
+//            student.setFingerprintImage(null);
+//            serv.saveStudent(student, null);
+//        }
+//        
+//        return "redirect:/studentProfile/" + studentId;
+//    }
+    
+//    @GetMapping("/generateQrCode/{id}")
+//    public void generateQrCode(@PathVariable int id, HttpServletResponse response) throws Exception {
+//        StudentModel student = serv.getStudentById(id);
+//        String studentDetails = String.format("ID: %s, Name: %s, DoB: %s", 
+//            student.getStudentId(), student.getStudentName(), student.getDob());
+//        
+//        QRCodeWriter qrCodeWriter = new QRCodeWriter();
+//        BitMatrix bitMatrix = qrCodeWriter.encode(studentDetails, BarcodeFormat.QR_CODE, 200, 200);
+//        
+//        response.setContentType("image/png");
+//        MatrixToImageWriter.writeToStream(bitMatrix, "PNG", response.getOutputStream());
+//    }
+
+}
+
+
+    
+
