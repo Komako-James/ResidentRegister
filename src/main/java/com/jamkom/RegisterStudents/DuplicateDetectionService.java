@@ -51,4 +51,41 @@ public class DuplicateDetectionService {
     }
 
 
+    public void mergeStudents(int primaryId, int duplicateId) {
+        StudentModel primary = repo.findById(primaryId)
+            .orElseThrow(() -> new RuntimeException("Primary student not found"));
+        StudentModel duplicate = repo.findById(duplicateId)
+            .orElseThrow(() -> new RuntimeException("Duplicate student not found"));
+        
+        // Merge logic - example:
+        if(primary.getPhotoPath() == null && duplicate.getPhotoPath() != null) {
+            primary.setPhotoPath(duplicate.getPhotoPath());
+        }
+        
+        if(primary.getFingerprintTemplate() == null && duplicate.getFingerprintTemplate() != null) {
+            primary.setFingerprintTemplate(duplicate.getFingerprintTemplate());
+            primary.setFingerprintImage(duplicate.getFingerprintImage());
+        }
+        
+        repo.save(primary);
+        repo.delete(duplicate);
+        
+        // Update any related records in other tables if needed
+    }
+
+    
+    public long countPotentialDuplicates() {
+        // Implement logic to count all potential duplicates
+        return repo.findAll().stream()
+                  .mapToLong(student -> findDuplicates(student).size())
+                  .sum() / 2; // Divide by 2 to avoid double-counting
+    }
+
+	public Object countResolvedDuplicates() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+ 
+
 }

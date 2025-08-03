@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 @Service
-//@Profile("test")
+@Profile("test")
 
 public class MockFingerprintService implements FingerprintService{
 	
@@ -87,5 +87,11 @@ public class MockFingerprintService implements FingerprintService{
         }
         return ((double) matchingBytes / stored.length) > 0.8; // 80% similarity
     }
+
+	@Override
+	public Object getDeviceStatus() {
+		// TODO Auto-generated method stub
+		return null;
+	}
 
 }

@@ -6,11 +6,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.sql.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -64,27 +67,41 @@ public class StudentService {
     }
     
     public void deleteStudent(int id) {
-        StudentModel student = getStudentById(id);
-        
-        // Delete photo file if exists
-        if (student.getPhotoPath() != null) {
-            try {
-                Files.deleteIfExists(Paths.get(uploadDirectory, student.getPhotoPath()));
-            } catch (IOException e) {
-                System.err.println("Failed to delete photo: " + e.getMessage());
-            }
-        }
+
         
         // Delete from database
         repo.deleteById(id);
         
-        // Delete XML backup
-        xmlService.deleteStudentXml(id);
+
     }
     
     public long countAllStudents() {
     	return repo.countAllStudents();
     }
+    
+    public List<StudentModel> searchStudents(String query) {
+        try {
+            // Try to parse as date first
+            Date dob = Date.valueOf(query);
+            return repo.findByDob(dob);
+        } catch (IllegalArgumentException e) {
+            // If not a date, search name and residence
+            return repo.searchByNameOrResidence(query);
+        }
+    }
+    
+    public long countStudentsWithFingerprints() {
+        return repo.countByFingerprintTemplateIsNotNull();
+    }
+
+    public List<StudentModel> getRecentStudents(int count) {
+        return repo.findAll(Sort.by(Sort.Direction.DESC, "studentId"))
+                  .stream()
+                  .limit(count)
+                  .collect(Collectors.toList());
+    }
+
+
 }
 
 

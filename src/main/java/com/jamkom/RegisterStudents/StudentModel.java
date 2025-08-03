@@ -17,10 +17,11 @@ public class StudentModel {
 	private int studentId;
 	
 	@Lob
-    @Column(name = "fingerprint_template")
+    @Column(name = "fingerprint_template", columnDefinition = "LONGBLOB")
     private byte[] fingerprintTemplate;
     
-    @Column(name = "fingerprint_image")
+	@Lob
+    @Column(name = "fingerprint_image", columnDefinition = "LONGBLOB")
     private byte[] fingerprintImage;
 
 	private String studentName;

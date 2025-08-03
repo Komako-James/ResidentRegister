@@ -4,6 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Student Registration Form</title>
+         <link rel="stylesheet" href="css/bootstrap2.css">
+   <link rel="stylesheet" href="css/bootstrap.css">
+    <link rel="stylesheet" th:href="@{styles.css}">
+    <link rel="stylesheet" th:href="@{styles.css}">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -57,6 +61,7 @@
     </style>
 </head>
 <body>
+
 <div class="container">
         <div class="form-container bg-white">
             <h2 class="form-title" th:text="${students.studentId} ? 'Edit Student' : 'Add New Student'"></h2>

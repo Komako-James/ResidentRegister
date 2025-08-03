@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -82,29 +83,29 @@ public class DuplicateController {
     }
     
     // Resolve action
-    @PostMapping("/resolve")
-    public String resolve(
-        @RequestParam String action,
-        @RequestParam(required = false) Integer duplicateId,
-        HttpSession session
-    ) {
-        List<Integer> checked = (List<Integer>) session.getAttribute("checkedStudents");
-        StudentModel student = (StudentModel) session.getAttribute("currentStudent");
-        
-        switch (action) {
-            case "merge":
-                // Logic to merge records
-                break;
-            case "skip":
-                // Continue to next duplicate
-                break;
-            case "mark":
-                checked.add(student.getStudentId());
-                return "redirect:/admin/duplicates/next";
-        }
-        
-        return "redirect:/admin/duplicates/review";
-    }
+   // @PostMapping("/resolve")
+//    public String resolve(
+//        @RequestParam String action,
+//        @RequestParam(required = false) Integer duplicateId,
+//        HttpSession session
+//    ) {
+//        List<Integer> checked = (List<Integer>) session.getAttribute("checkedStudents");
+//        StudentModel student = (StudentModel) session.getAttribute("currentStudent");
+//        
+//        switch (action) {
+//            case "merge":
+//                // Logic to merge records
+//                break;
+//            case "skip":
+//                // Continue to next duplicate
+//                break;
+//            case "mark":
+//                checked.add(student.getStudentId());
+//                return "redirect:/admin/duplicates/next";
+//        }
+//        
+//        return "redirect:/admin/duplicates/review";
+//    }
 
     
 //    @GetMapping("")
@@ -113,6 +114,45 @@ public class DuplicateController {
 //        model.addAttribute("checkedCount", sessionService.getCheckedCount());
 //        return "duplicate_dashboard";
 //    }
+    
+    @GetMapping("/search")
+    public ResponseEntity<List<StudentModel>> searchStudents(@RequestParam String q) {
+        return ResponseEntity.ok(studentService.searchStudents(q));
+    }
+
+    @PostMapping("/resolve")
+    public String resolve(
+        @RequestParam String action,
+        @RequestParam(required = false) Integer duplicateId,
+        HttpSession session
+    ) {
+        List<StudentModel> duplicates = (List<StudentModel>) session.getAttribute("currentDuplicates");
+        
+        switch (action) {
+            case "merge":
+                if(duplicateId != null) {
+                    duplicateService.mergeStudents(
+                        ((StudentModel) session.getAttribute("currentStudent")).getStudentId(),
+                        duplicateId
+                    );
+                }
+                break;
+            case "skip":
+                // Just continue to next duplicate
+                break;
+            case "mark":
+                List<Integer> checked = (List<Integer>) session.getAttribute("checkedStudents");
+                checked.add(((StudentModel) session.getAttribute("currentStudent")).getStudentId());
+                return "redirect:/admin/duplicates/next";
+        }
+        
+        // If there are no more duplicates, go to next student
+        if(duplicates == null || duplicates.isEmpty()) {
+            return "redirect:/admin/duplicates/next";
+        }
+        
+        return "redirect:/admin/duplicates/review";
+    }
 
 
 }

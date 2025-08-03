@@ -71,8 +71,10 @@
                                         <i class="fas fa-fingerprint"></i> Fingerprint
                                     </h5>
                                     <div class="text-center">
-                                        <img th:src="@{'data:image/png;base64,' + ${T(java.util.Base64).getEncoder().encodeToString(student.fingerprintImage)}}" 
-                                             style="max-width: 100%; max-height: 100px;">
+                                        <img th:if="${duplicate.fingerprintImage != null}" 
+                                            th:src="@{'data:image/png;base64,' + ${T(org.apache.commons.codec.binary.Base64).encodeBase64String(duplicate.fingerprintImage)}}"
+                                             style="max-width: 100%; max-height: 100px; background-color: #f8f9fa; padding: 5px;">
+
                                     </div>
                                 </div>
                             </div>

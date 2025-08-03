@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .card {
+            transition: transform 0.3s;
+            height: 100%;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .stat-card {
+            border-left: 4px solid;
+        }
+        .stat-card.primary {
+            border-left-color: #4e73df;
+        }
+        .stat-card.success {
+            border-left-color: #1cc88a;
+        }
+        .stat-card.warning {
+            border-left-color: #f6c23e;
+        }
+        .stat-card.danger {
+            border-left-color: #e74a3b;
+        }
+        .recent-student-img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .quick-action-btn {
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container-fluid mt-4">
+        <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+            <a th:href="@{/admin/duplicates}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+                <i class="fas fa-clone fa-sm text-white-50"></i> Check Duplicates
+            </a>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="row">
+            <!-- Total Students Card -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card stat-card primary shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                    Total Students</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${totalStudents}"></div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-users fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fingerprint Enrolled Card -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card stat-card success shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                    With Fingerprints</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                    <span th:text="${studentsWithFingerprints}"></span>
+                                    <small class="text-muted">(<span th:text="${#numbers.formatDecimal(studentsWithFingerprints/totalStudents*100, 1, 2)}"></span>%)</small>
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-fingerprint fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Potential Duplicates Card -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card stat-card warning shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                    Potential Duplicates</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${potentialDuplicates}"></div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-clone fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resolved Duplicates Card -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card stat-card danger shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                    Resolved Duplicates</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${resolvedDuplicates}"></div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Row -->
+        <div class="row">
+            <!-- Quick Actions -->
+            <div class="col-lg-4 mb-4">
+                <div class="card shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <a th:href="@{/showNewStudentForm}" class="btn btn-primary btn-block quick-action-btn">
+                                    <i class="fas fa-user-plus fa-2x mb-2"></i>
+                                    Add New Student
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <a th:href="@{/admin/duplicates}" class="btn btn-warning btn-block quick-action-btn">
+                                    <i class="fas fa-clone fa-2x mb-2"></i>
+                                    Check Duplicates
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <a th:href="@{/exportAllToXml}" class="btn btn-info btn-block quick-action-btn">
+                                    <i class="fas fa-file-export fa-2x mb-2"></i>
+                                    Export Data
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <a th:href="@{/importFromXml}" class="btn btn-secondary btn-block quick-action-btn">
+                                    <i class="fas fa-file-import fa-2x mb-2"></i>
+                                    Import Data
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Students -->
+            <div class="col-lg-8 mb-4">
+                <div class="card shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Recent Registrations</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Photo</th>
+                                        <th>Name</th>
+                                        <th>ID</th>
+                                        <th>Residence</th>
+                                        <th>Fingerprint</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="student : ${recentStudents}">
+                                        <td>
+                                            <img th:src="@{'/uploads/' + ${student.photoPath}}" 
+                                                 class="recent-student-img"
+                                                 onerror="this.src='https://via.placeholder.com/40'">
+                                        </td>
+                                        <td th:text="${student.studentName}"></td>
+                                        <td th:text="${student.studentId}"></td>
+                                        <td th:text="${student.studentResidence}"></td>
+                                        <td>
+                                            <span th:if="${student.fingerprintTemplate != null}" 
+                                                  class="badge badge-success">Yes</span>
+                                            <span th:unless="${student.fingerprintTemplate != null}" 
+                                                  class="badge badge-warning">No</span>
+                                        </td>
+                                        <td>
+                                            <a th:href="@{'/studentProfile/' + ${student.studentId}}" 
+                                               class="btn btn-sm btn-info">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Status Row -->
+        <div class="row">
+            <div class="col-lg-12 mb-4">
+                <div class="card shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">System Status</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="alert" th:classappend="${fingerprintDeviceStatus == 'Connected'} ? 'alert-success' : 'alert-danger'">
+                                    <strong>Fingerprint Device:</strong>
+                                    <span th:text="${fingerprintDeviceStatus}"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="alert alert-info">
+                                    <strong>Database:</strong> Connected
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="alert alert-info">
+                                    <strong>Storage:</strong> 
+                                    <span th:text="${T(java.io.File).listRoots()[0].getUsableSpace() / (1024 * 1024 * 1024)}"></span> GB free
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

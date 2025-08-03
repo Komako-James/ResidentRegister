@@ -1,0 +1,28 @@
+<div class="id-card" style="width: 85.6mm; height: 54mm; border: 1px solid #000; padding: 5mm;">
+    <div class="header" style="text-align: center; margin-bottom: 2mm;">
+        <h3 style="margin: 0;">NATIONAL IDENTITY CARD</h3>
+        <h4 style="margin: 0;">REPUBLIC OF EXAMPLE</h4>
+    </div>
+    
+    <div style="display: flex;">
+        <div style="width: 30mm; margin-right: 3mm;">
+            <img th:src="@{'/uploads/' + ${student.photoPath}}" 
+                 style="width: 30mm; height: 35mm; object-fit: cover; border: 1px solid #000;">
+            <img th:src="@{'data:image/png;base64,' + ${T(org.apache.commons.codec.binary.Base64).encodeBase64String(qrCode)}}"
+                 style="width: 30mm; height: 30mm; margin-top: 2mm;">
+        </div>
+        
+        <div style="flex: 1;">
+            <p><strong>ID Number:</strong> [[${student.studentId}]]</p>
+            <p><strong>Name:</strong> [[${student.studentName}]]</p>
+            <p><strong>DOB:</strong> [[${student.dob}]]</p>
+            <p><strong>Residence:</strong> [[${student.studentResidence}]]</p>
+            <p><strong>Issued:</strong> [[${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}]]</p>
+            <p><strong>Expires:</strong> [[${#dates.format(#dates.plusYears(#dates.createNow(), 10), 'yyyy-MM-dd')}]]</p>
+            
+            <div style="margin-top: 5mm; text-align: center;">
+                <small>Scan QR code to verify authenticity</small>
+            </div>
+        </div>
+    </div>
+</div>
